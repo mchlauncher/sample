@@ -2,7 +2,7 @@ appId: 'sample'
 productName: 'Sample'
 artifactName: '${productName}-setup-${version}.${ext}'
 
-copyright: 'Copyright © 2024 gotiger (original author: © 2018-2024 Daniel Scalzi)'
+copyright: 'Copyright © 2025 gotiger (original author: © 2018-2025 Daniel Scalzi)'
 
 asar: true
 compression: 'maximum'
