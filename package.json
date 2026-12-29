@@ -20,7 +20,7 @@
     "lint": "eslint ."
   },
   "engines": {
-    "node": "22.x.x"
+    "node": "24.x.x"
   },
   "dependencies": {
     "@electron/remote": "^2.1.4",
@@ -52,13 +52,10 @@
     "url": "git+https://github.com/mchlauncher/sample.git"
   },
   "overrides": {
-    "semver": "^7.8.6",
-    "tar": "^8.2.3",
-    "app-builder-lib": {
-      "minimatch": "^11.0.30"
-    },
-    "@electron/universal": {
-      "minimatch": "^11.0.30"
-    }
+    "semver@~7.7.3": "^7.8.6",
+    "tar@^7.5.7": "^8.2.3",
+    "tar@^7.5.4": "^8.2.3",
+    "minimatch@^10.2.5": "^11.0.30",
+    "@electron/universal@2.0.3": "^3.0.6"
   }
 }
