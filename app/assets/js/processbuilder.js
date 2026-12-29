@@ -2,9 +2,9 @@ const AdmZip                = require('adm-zip')
 const child_process         = require('child_process')
 const crypto                = require('crypto')
 const fs                    = require('fs-extra')
-const { LoggerUtil }        = require('helios-core')
-const { getMojangOS, isLibraryCompatible, mcVersionAtLeast }  = require('helios-core/common')
-const { Type }              = require('helios-distribution-types')
+const { LoggerUtil }        = require('@gotiger/helios-core')
+const { getMojangOS, isLibraryCompatible, mcVersionAtLeast }  = require('@gotiger/helios-core/common')
+const { Type }              = require('@gotiger/helios-distribution-types')
 const os                    = require('os')
 const path                  = require('path')
 
@@ -120,6 +120,25 @@ class ProcessBuilder {
         return process.platform === 'win32' ? ';' : ':'
     }
 
+    static _checkRules(rules){
+        let checksum = 0
+        for(const rule of rules){
+            if(rule.os != null){
+                if(rule.os.name === getMojangOS()
+                    && (rule.os.version == null || new RegExp(rule.os.version).test(os.release))){
+                    if(rule.action === 'allow'){
+                        checksum++
+                    }
+                } else {
+                    if(rule.action === 'disallow'){
+                        checksum++
+                    }
+                }
+            }
+        }
+        return checksum === rules.length
+    }
+
     /**
      * Determine if an optional mod is enabled from its configuration value. If the
      * configuration value is null, the required object will be used to
@@ -183,7 +202,7 @@ class ProcessBuilder {
 
         for(let mdl of mdls){
             const type = mdl.rawModule.type
-            if(type === Type.ForgeMod || type === Type.LiteMod || type === Type.LiteLoader || type === Type.FabricMod){
+            if(type === Type.ForgeMod || type === Type.LiteMod || type === Type.LiteLoader || type === Type.FabricMod || type === Type.NeoForgeMod){
                 const o = !mdl.getRequired().value
                 const e = ProcessBuilder.isModEnabled(modCfg[mdl.getVersionlessMavenIdentifier()], mdl.getRequired())
                 if(!o || (o && e)){
@@ -195,7 +214,7 @@ class ProcessBuilder {
                             continue
                         }
                     }
-                    if(type === Type.ForgeMod || type === Type.FabricMod){
+                    if(type === Type.ForgeMod || type === Type.FabricMod || type === Type.NeoForgeMod){
                         fMods.push(mdl)
                     } else {
                         lMods.push(mdl)
@@ -410,12 +429,26 @@ class ProcessBuilder {
         // args.push('-Dbsl.debug=true')
 
         if(this.modManifest.arguments.jvm != null) {
-            for(const argStr of this.modManifest.arguments.jvm) {
-                args.push(argStr
-                    .replaceAll('${library_directory}', this.libPath)
-                    .replaceAll('${classpath_separator}', ProcessBuilder.getClasspathSeparator())
-                    .replaceAll('${version_name}', this.modManifest.id)
-                )
+            for(const arg of this.modManifest.arguments.jvm) {
+                let values
+                if(typeof arg === 'string'){
+                    values = [arg]
+                } else if(arg != null && arg.rules != null){
+                    if(!ProcessBuilder._checkRules(arg.rules)){
+                        continue
+                    }
+                    values = typeof arg.value === 'string' ? [arg.value] : arg.value
+                } else {
+                    continue
+                }
+
+                for(const val of values) {
+                    args.push(val
+                        .replaceAll('${library_directory}', this.libPath)
+                        .replaceAll('${classpath_separator}', ProcessBuilder.getClasspathSeparator())
+                        .replaceAll('${version_name}', this.modManifest.id)
+                    )
+                }
             }
         }
 
@@ -836,11 +869,13 @@ class ProcessBuilder {
         const mdls = this.server.modules
         let libs = {}
 
-        // Locate Forge/Fabric/Libraries
+        // Locate Forge/Fabric/NeoForge/Libraries
         for(let mdl of mdls){
             const type = mdl.rawModule.type
-            if(type === Type.ForgeHosted || type === Type.Fabric || type === Type.Library){
-                libs[mdl.getVersionlessMavenIdentifier()] = mdl.getPath()
+            if(type === Type.ForgeHosted || type === Type.Fabric || type === Type.NeoForge || type === Type.Library){
+                if(mdl.rawModule.classpath ?? true) {
+                    libs[mdl.getVersionlessMavenIdentifier()] = mdl.getPath()
+                }
                 if(mdl.subModules.length > 0){
                     const res = this._resolveModuleLibraries(mdl)
                     libs = {...libs, ...res}
