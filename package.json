@@ -50,5 +50,15 @@
   "repository": {
     "type": "git",
     "url": "git+https://github.com/mchlauncher/sample.git"
+  },
+  "overrides": {
+    "semver": "^7.8.6",
+    "tar": "^8.2.3",
+    "app-builder-lib": {
+      "minimatch": "^11.0.30"
+    },
+    "@electron/universal": {
+      "minimatch": "^11.0.30"
+    }
   }
 }
