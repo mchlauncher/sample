@@ -37,8 +37,11 @@
                             </button>
                         </div>
                     </div>
-                    <div class="mediaDivider" style="display: none;"></div>
-                    <div id="externalMedia" style="display: none;">
+                    <% const hasLink = key => { const value = lang('landing.' + key); return typeof value === 'string' && value !== '' && value !== '#' } %>
+                    <% const hasAnyLink = ['mediaGitHubURL', 'mediaXURL', 'mediaInstagramURL', 'mediaYouTubeURL', 'mediaDiscordURL', 'mediaSoopURL', 'mediaChzzkURL'].some(hasLink) %>
+                    <div class="mediaDivider"<% if (!hasAnyLink) { %> style="display: none;"<% } %>></div>
+                    <div id="externalMedia"<% if (!hasAnyLink) { %> style="display: none;"<% } %>>
+                        <% if (hasLink('mediaGitHubURL')) { %>
                         <div class="mediaContainer">
                             <a href="<%- lang('landing.mediaGitHubURL') %>" class="mediaURL" id="linkURL">
                                 <svg id="linkSVG" class="mediaSVG" viewBox="35.34 34.3575 70.68 68.71500">
@@ -49,6 +52,8 @@
                                 </svg>
                             </a>
                         </div>
+                        <% } %>
+                        <% if (hasLink('mediaXURL')) { %>
                         <div class="mediaContainer">
                             <a href="<%- lang('landing.mediaXURL') %>" class="mediaURL" id="xURL">
                                 <svg id="xSVG" class="mediaSVG" viewBox="0 0 275 275">
@@ -58,6 +63,8 @@
                                 </svg>
                             </a>
                         </div>
+                        <% } %>
+                        <% if (hasLink('mediaInstagramURL')) { %>
                         <div class="mediaContainer">
                             <a href="<%- lang('landing.mediaInstagramURL') %>" class="mediaURL" id="instagramURL">
                                 <svg id="instagramSVG" class="mediaSVG" viewBox="0 0 5040 5040">
@@ -78,6 +85,8 @@
                                 </svg>
                             </a>
                         </div>
+                        <% } %>
+                        <% if (hasLink('mediaYouTubeURL')) { %>
                         <div class="mediaContainer">
                             <a href="<%- lang('landing.mediaYouTubeURL') %>" class="mediaURL" id="youtubeURL">
                                 <svg id="youtubeSVG" class="mediaSVG" viewBox="35.34 34.3575 70.68 68.71500">
@@ -87,6 +96,8 @@
                                 </svg>
                             </a>
                         </div>
+                        <% } %>
+                        <% if (hasLink('mediaDiscordURL')) { %>
                         <div class="mediaContainer">
                             <a href="<%- lang('landing.mediaDiscordURL') %>" class="mediaURL" id="discordURL">
                                 <svg id="discordSVG" class="mediaSVG" viewBox="35.34 34.3575 70.68 68.71500">
@@ -96,6 +107,8 @@
                                 </svg>
                             </a>
                         </div>
+                        <% } %>
+                        <% if (hasLink('mediaSoopURL')) { %>
                         <div class="mediaContainer">
                             <a href="<%- lang('landing.mediaSoopURL') %>" class="mediaURL" id="soopURL">
                                 <svg id="soopSVG" class="mediaSVG" viewBox="0 0 24 24">
@@ -119,6 +132,8 @@
                                 </svg>
                             </a>
                         </div>
+                        <% } %>
+                        <% if (hasLink('mediaChzzkURL')) { %>
                         <div class="mediaContainer">
                             <a href="<%- lang('landing.mediaChzzkURL') %>" class="mediaURL" id="chzzkURL">
                                 <svg id="chzzkSVG" class="mediaSVG" viewBox="15 15 60 60">
@@ -128,6 +143,7 @@
                                 </svg>
                             </a>
                         </div>
+                        <% } %>
                     </div>
                 </div>
             </div>
