@@ -737,6 +737,20 @@ class ProcessBuilder {
         return cpArgs
     }
 
+    _usesNativesJavaSubdir(){
+        const marker = '${natives_directory}/java'
+        return [this.vanillaManifest, this.modManifest].some(manifest => {
+            const jvm = manifest?.arguments?.jvm
+            if(!Array.isArray(jvm)){
+                return false
+            }
+            return jvm.some(arg => {
+                const values = typeof arg === 'string' ? [arg] : [].concat(arg?.value ?? [])
+                return values.some(val => typeof val === 'string' && val.includes(marker))
+            })
+        })
+    }
+
     /**
      * Resolve the libraries defined by Mojang's version data. This method will also extract
      * native libraries and point to the correct location for its classpath.
@@ -752,6 +766,10 @@ class ProcessBuilder {
 
         const libArr = this.vanillaManifest.libraries
         fs.ensureDirSync(tempNativePath)
+        const nativeExtractPath = this._usesNativesJavaSubdir()
+            ? path.join(tempNativePath, 'java')
+            : tempNativePath
+        fs.ensureDirSync(nativeExtractPath)
         for(let i=0; i<libArr.length; i++){
             const lib = libArr[i]
             if(isLibraryCompatible(lib.rules, lib.natives)){
@@ -830,11 +848,11 @@ class ProcessBuilder {
                             }
                         })
 
-                        const extractName = fileName.includes('/') ? fileName.substring(fileName.lastIndexOf('/')) : fileName
+                        const extractName = fileName.includes('/') ? fileName.substring(fileName.lastIndexOf('/') + 1) : fileName
 
                         // Extract the file.
                         if(!shouldExclude){
-                            fs.writeFile(path.join(tempNativePath, extractName), zipEntries[i].getData(), (err) => {
+                            fs.writeFile(path.join(nativeExtractPath, extractName), zipEntries[i].getData(), (err) => {
                                 if(err){
                                     logger.error('Error while extracting native library:', err)
                                 }
